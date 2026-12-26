@@ -42,3 +42,22 @@ Shock Surplus: -200bp=$+4,935.14 | 0bp=$+0.00 | +200bp=$+3,523.59
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
+
+
+---
+
+## Beginner-Friendly Step-by-Step Guide (EN + 中文详解)
+
+> **New to Fixed Income, Duration & Immunization? / 固收债券与资产负债免疫零基础入门**
+
+1. **Step 1 — Duration, Convexity & DV01 Intuition (久期、凸性与 DV01 直觉)**  
+   - **Modified Duration**: Approximate % price drop when yields rise by $+1\%$.  
+   - **DV01**: Exact dollar change in bond value for a tiny $0.01\%$ (1 bp) yield move.  
+   - **Convexity**: The beneficial curvature that makes bond prices rise *more* when rates fall than they drop when rates rise!
+2. **Step 2 — Key Rate Durations (KRD) (为什么需要关键利率久期？)**  
+   Yield curves don't always shift in parallel — sometimes 2Y rates jump while 10Y rates stay flat. `key_rate_durations` splits your bond's risk cleanly across 2Y, 5Y, 10Y, 20Y, and 30Y curve buckets.
+3. **Step 3 — Redington Immunization (SOA Exam FM 必考核心)**  
+   Match **Asset PV = Liability PV**, **Asset Duration = Liability Duration**, and ensure **Asset Convexity > Liability Convexity** — then any parallel rate shock (up OR down!) leaves you with a **positive net surplus**.
+   ```bash
+   PYTHONPATH=src python3 -m fixed_income --report docs/sample_report.html
+   ```
