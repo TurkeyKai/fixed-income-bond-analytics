@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fixed-income-bond-analytics"
+version = "1.0.0"
+description = "Fixed income desk toolkit: bond pricing, YTM, Macaulay/Modified Duration, Convexity, DV01, Z-Spread, Key Rate Durations, and Redington ALM Immunization."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Kai Teng", email = "632125398@qq.com"}]
+requires-python = ">=3.10"
+keywords = ["fixed-income", "bonds", "duration", "convexity", "z-spread", "key-rate-duration", "immunization", "actuarial"]
+
+[project.scripts]
+bond-analytics = "fixed_income.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

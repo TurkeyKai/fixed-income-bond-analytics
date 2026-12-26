@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fixed Income Desk &amp; Immunization Report</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #020617; color: #e2e8f0; margin: 0; padding: 32px; }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    h1 { font-size: 1.85rem; margin: 0 0 6px; }
+    .sub { color: #94a3b8; margin-bottom: 22px; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 22px; margin-bottom: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+    .kpi { background: #1e293b; border-radius: 10px; padding: 13px 15px; }
+    .kpi span { display: block; font-size: 0.78rem; color: #94a3b8; margin-bottom: 4px; }
+    .kpi strong { font-size: 1.15rem; color: #fb923c; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid #1e293b; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Fixed Income Desk &amp; Redington Immunization Report</h1>
+    <div class="sub">IG Corporate 10Y 5.25% · Coupon 5.25% · Maturity 10.0Y · +100bp Exact Price: $898.92</div>
+
+    <section class="card">
+      <div class="kpi-grid">
+        <div class="kpi"><span>Bond Price / YTM</span><strong>$969.76 / 5.65%</strong></div>
+        <div class="kpi"><span>Mod. Duration / Convexity</span><strong>7.651 / 71.64</strong></div>
+        <div class="kpi"><span>DV01 (per $1,000 Face)</span><strong>$0.7420</strong></div>
+        <div class="kpi"><span>Z-Spread vs Treasury</span><strong>+126.0 bps</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Key Rate Duration (KRD) Risk Profile (Sum = 7.855)</h2>
+      <svg viewBox="0 0 700 210" width="100%" height="auto" style="background:#0f172a;border-radius:12px;border:1px solid #1e293b"><line x1="52" y1="176" x2="680" y2="176" stroke="#334155" /><rect x="82.1" y="169.8" width="65.3" height="6.2" rx="4" fill="#f97316" /><text x="114.8" y="163.8" fill="#e2e8f0" font-size="11" text-anchor="middle">0.30</text><text x="114.8" y="200" fill="#94a3b8" font-size="11" text-anchor="middle">2Y</text><rect x="207.7" y="158.1" width="65.3" height="17.9" rx="4" fill="#f97316" /><text x="240.4" y="152.1" fill="#e2e8f0" font-size="11" text-anchor="middle">0.88</text><text x="240.4" y="200" fill="#94a3b8" font-size="11" text-anchor="middle">5Y</text><rect x="333.3" y="40.3" width="65.3" height="135.7" rx="4" fill="#f97316" /><text x="366.0" y="34.3" fill="#e2e8f0" font-size="11" text-anchor="middle">6.67</text><text x="366.0" y="200" fill="#94a3b8" font-size="11" text-anchor="middle">10Y</text><rect x="458.9" y="176.0" width="65.3" height="0.0" rx="4" fill="#f97316" /><text x="491.6" y="170.0" fill="#e2e8f0" font-size="11" text-anchor="middle">0.00</text><text x="491.6" y="200" fill="#94a3b8" font-size="11" text-anchor="middle">20Y</text><rect x="584.5" y="176.0" width="65.3" height="0.0" rx="4" fill="#f97316" /><text x="617.2" y="170.0" fill="#e2e8f0" font-size="11" text-anchor="middle">0.00</text><text x="617.2" y="200" fill="#94a3b8" font-size="11" text-anchor="middle">30Y</text></svg>
+    </section>
+
+    <section class="card">
+      <h2>Redington ALM Immunization Stress Test (Convexity Surplus: +28.41)</h2>
+      <div class="kpi-grid" style="margin-bottom:12px">
+        <div class="kpi"><span>Immunized Weights (Short / Long)</span><strong>49.5% / 50.5%</strong></div>
+        <div class="kpi"><span>Asset vs Liability Mod. Dur</span><strong>6.846 vs 6.846</strong></div>
+        <div class="kpi"><span>Redington Conditions Met</span><strong>YES</strong></div>
+      </div>
+      <table>
+        <thead><tr><th>Parallel Yield Shock</th><th>Net Surplus (PV Assets &minus; PV Liability)</th></tr></thead>
+        <tbody><tr><td>-200 bps</td><td style='color:#22c55e'>$+4,935.14</td></tr><tr><td>-100 bps</td><td style='color:#22c55e'>$+1,132.37</td></tr><tr><td>-50 bps</td><td style='color:#22c55e'>$+271.31</td></tr><tr><td>+0 bps</td><td style='color:#22c55e'>$+0.00</td></tr><tr><td>+50 bps</td><td style='color:#22c55e'>$+249.40</td></tr><tr><td>+100 bps</td><td style='color:#22c55e'>$+956.84</td></tr><tr><td>+200 bps</td><td style='color:#22c55e'>$+3,523.59</td></tr></tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>

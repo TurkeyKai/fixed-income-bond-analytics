@@ -1,0 +1,83 @@
+"""Unit tests for fixed-income-bond-analytics."""
+
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from fixed_income import (
+    Bond,
+    ZeroCurve,
+    analyze_bond,
+    bond_price_from_ytm,
+    generate_html_report,
+    key_rate_durations,
+    price_on_zero_curve,
+    solve_redington_immunization,
+    yield_to_maturity,
+    z_spread,
+)
+
+
+class TestFixedIncome(unittest.TestCase):
+    def test_bond_pricing_ytm_and_dv01(self) -> None:
+        b = Bond("Par Bond", face=1000.0, coupon_rate=0.05, maturity_years=10.0, freq=2)
+        # Par bond priced at coupon rate must equal face value
+        self.assertAlmostEqual(bond_price_from_ytm(b, 0.05), 1000.0, places=8)
+
+        ana = analyze_bond(b, ytm=0.062)
+        ytm_back = yield_to_maturity(b, ana.price)
+        self.assertAlmostEqual(ytm_back, 0.062, places=8)
+
+        # Verify DV01 against 1bp central difference
+        p_up = bond_price_from_ytm(b, 0.062 + 1e-4)
+        p_dn = bond_price_from_ytm(b, 0.062 - 1e-4)
+        fd_dv01 = 0.5 * (p_dn - p_up)
+        self.assertAlmostEqual(ana.dv01, fd_dv01, places=3)
+
+    def test_z_spread_and_krd_sum(self) -> None:
+        curve = ZeroCurve(
+            maturities=(1.0, 2.0, 5.0, 10.0, 20.0, 30.0),
+            spot_rates=(0.04, 0.041, 0.042, 0.044, 0.046, 0.046),
+        )
+        b = Bond("Corp 10Y", face=1000.0, coupon_rate=0.055, maturity_years=10.0, freq=2)
+        true_z = 0.0125
+        px = price_on_zero_curve(b, curve, spread=true_z)
+        solved_z = z_spread(b, px, curve)
+        self.assertAlmostEqual(solved_z, true_z, places=7)
+
+        # Sum of tent-shaped KRDs must equal effective parallel duration
+        krds = key_rate_durations(b, curve, spread=true_z)
+        dy = 1e-4
+        eff_dur = (
+            price_on_zero_curve(b, curve, spread=true_z - dy)
+            - price_on_zero_curve(b, curve, spread=true_z + dy)
+        ) / (2.0 * px * dy)
+        self.assertAlmostEqual(sum(krds.values()), eff_dur, places=4)
+
+    def test_redington_immunization_positive_convexity_surplus(self) -> None:
+        short_b = Bond("3Y", 1000.0, 0.04, 3.0, 2)
+        long_b = Bond("15Y", 1000.0, 0.045, 15.0, 2)
+        imm = solve_redington_immunization(1_000_000.0, 7.0, 0.045, short_b, long_b)
+
+        self.assertTrue(imm.is_redington_immunized)
+        self.assertAlmostEqual(imm.asset_pv, imm.liability_pv, places=4)
+        self.assertAlmostEqual(imm.asset_mod_duration, imm.liability_mod_duration, places=6)
+        self.assertGreater(imm.asset_convexity, imm.liability_convexity)
+        # Positive convexity guarantees strictly positive net surplus on both up and down shocks
+        self.assertGreater(imm.shock_surplus_bps[-200], 0.0)
+        self.assertGreater(imm.shock_surplus_bps[200], 0.0)
+
+        curve = ZeroCurve((2.0, 5.0, 10.0, 30.0), (0.04, 0.041, 0.044, 0.046))
+        ana = analyze_bond(long_b, 0.045)
+        krds = key_rate_durations(long_b, curve)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "fi.html"
+            doc = generate_html_report(long_b, ana, 25.0, krds, imm, output_path=out)
+            self.assertTrue(out.exists())
+            self.assertIn("<svg", doc)
+
+
+if __name__ == "__main__":
+    unittest.main()
