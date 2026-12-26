@@ -22,14 +22,14 @@ def _krd_svg(krds: dict[float, float], width: int = 700, height: int = 210) -> s
         x = pad_l + i * step + (step - bw) * 0.5
         y = pad_t + ph - bh
         bars.append(
-            f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="4" fill="#f97316" />'
-            f'<text x="{x + bw * 0.5:.1f}" y="{y - 6:.1f}" fill="#e2e8f0" font-size="11" text-anchor="middle">{val:.2f}</text>'
-            f'<text x="{x + bw * 0.5:.1f}" y="{height - 10}" fill="#94a3b8" font-size="11" text-anchor="middle">{tenor:.0f}Y</text>'
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="4" fill="#ea580c" />'
+            f'<text x="{x + bw * 0.5:.1f}" y="{y - 6:.1f}" fill="#292524" font-size="11" text-anchor="middle">{val:.2f}</text>'
+            f'<text x="{x + bw * 0.5:.1f}" y="{height - 10}" fill="#78716c" font-size="11" text-anchor="middle">{tenor:.0f}Y</text>'
         )
     return (
         f'<svg viewBox="0 0 {width} {height}" width="100%" height="auto" '
-        f'style="background:#0f172a;border-radius:12px;border:1px solid #1e293b">'
-        f'<line x1="{pad_l}" y1="{pad_t + ph}" x2="{width - pad_r}" y2="{pad_t + ph}" stroke="#334155" />'
+        f'style="background:#fffaf3;border-radius:12px;border:1px solid rgba(180,83,9,0.16)">'
+        f'<line x1="{pad_l}" y1="{pad_t + ph}" x2="{width - pad_r}" y2="{pad_t + ph}" stroke="#d6ccc2" />'
         + "".join(bars)
         + "</svg>"
     )
@@ -56,19 +56,19 @@ def generate_html_report(
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Fixed Income Desk &amp; Immunization Report</title>
   <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #020617; color: #e2e8f0; margin: 0; padding: 32px; }}
+    body {{ font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: linear-gradient(155deg, #fdfaf5 0%, #fff4e6 55%, #fae8d0 100%); color: #292524; margin: 0; padding: 32px; }}
     .wrap {{ max-width: 1040px; margin: 0 auto; }}
-    h1 {{ font-size: 1.85rem; margin: 0 0 6px; }}
-    .sub {{ color: #94a3b8; margin-bottom: 22px; }}
-    .card {{ background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 22px; margin-bottom: 18px; }}
+    h1 {{ font-size: 1.85rem; margin: 0 0 6px; color: #7c2d12; }}
+    .sub {{ color: #78716c; margin-bottom: 22px; }}
+    .card {{ background: rgba(255, 254, 251, 0.9); border: 1px solid rgba(180, 83, 9, 0.16); border-radius: 16px; padding: 24px; margin-bottom: 18px; box-shadow: 0 10px 26px rgba(124, 45, 18, 0.06); }}
     .kpi-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }}
-    .kpi {{ background: #1e293b; border-radius: 10px; padding: 13px 15px; }}
-    .kpi span {{ display: block; font-size: 0.78rem; color: #94a3b8; margin-bottom: 4px; }}
-    .kpi strong {{ font-size: 1.15rem; color: #fb923c; }}
+    .kpi {{ background: #fff7ed; border: 1px solid rgba(234, 88, 12, 0.16); border-radius: 12px; padding: 13px 15px; }}
+    .kpi span {{ display: block; font-size: 0.78rem; color: #78716c; margin-bottom: 4px; }}
+    .kpi strong {{ font-size: 1.15rem; color: #c2410c; }}
     table {{ width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }}
-    th, td {{ padding: 9px 12px; border-bottom: 1px solid #1e293b; text-align: right; }}
+    th, td {{ padding: 9px 12px; border-bottom: 1px solid rgba(180, 83, 9, 0.12); text-align: right; }}
     th:first-child, td:first-child {{ text-align: left; }}
-    th {{ color: #94a3b8; }}
+    th {{ color: #78716c; }}
   </style>
 </head>
 <body>
