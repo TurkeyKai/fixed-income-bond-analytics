@@ -17,7 +17,7 @@ Built by **Kai Teng** (University of Toronto — Actuarial Science Specialist & 
   - **Z-Spread solver** over any benchmark zero-coupon Treasury curve.
   - **Key Rate Durations (KRD)** via triangular tent-shaped zero-rate shifts across 2Y / 5Y / 10Y / 20Y / 30Y buckets (verified to sum to effective parallel duration).
 - **Redington ALM Immunization (`immunization.py`)**: Solves for exact two-bond barbell weights matching Liability PV & Modified Duration with positive **Convexity Surplus** ($C_A > C_L$), and stress-tests net surplus across $\pm 200$ bps parallel rate shocks.
-- **Standalone HTML Desk Report (`report.py`)**: Generates a dark-mode report with SVG Key Rate Duration bar chart and Redington immunization stress-test table (`docs/sample_report.html`).
+- **Standalone HTML Desk Report (`report.py`)**: Generates a warm editorial HTML report with SVG Key Rate Duration bar chart and Redington immunization stress-test table (`docs/sample_report.html`).
 
 ---
 
