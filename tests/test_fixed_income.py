@@ -89,6 +89,15 @@ class TestFixedIncome(unittest.TestCase):
             self.assertTrue(out.exists())
             self.assertIn("<svg", doc)
 
+    def test_modified_macaulay_relation_and_coupon_duration_ordering(self) -> None:
+        ytm = 0.055
+        low_c = Bond("Low Coupon 10Y", 1000.0, 0.02, 10.0, 2)
+        high_c = Bond("High Coupon 10Y", 1000.0, 0.08, 10.0, 2)
+        a_low = analyze_bond(low_c, ytm=ytm)
+        a_high = analyze_bond(high_c, ytm=ytm)
+        self.assertAlmostEqual(a_low.modified_duration, a_low.macaulay_duration / (1.0 + ytm / 2.0), places=8)
+        self.assertGreater(a_low.macaulay_duration, a_high.macaulay_duration)
+
 
 if __name__ == "__main__":
     unittest.main()
