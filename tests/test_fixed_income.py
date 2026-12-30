@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 from fixed_income import (
     Bond,
     ZeroCurve,
     analyze_bond,
     bond_price_from_ytm,
+    build_alm_brief_prompt,
+    generate_alm_brief,
     generate_html_report,
     key_rate_durations,
     price_on_zero_curve,
@@ -18,6 +23,7 @@ from fixed_income import (
     yield_to_maturity,
     z_spread,
 )
+from fixed_income.cli import main as cli_main
 
 
 class TestFixedIncome(unittest.TestCase):
@@ -97,6 +103,46 @@ class TestFixedIncome(unittest.TestCase):
         a_high = analyze_bond(high_c, ytm=ytm)
         self.assertAlmostEqual(a_low.modified_duration, a_low.macaulay_duration / (1.0 + ytm / 2.0), places=8)
         self.assertGreater(a_low.macaulay_duration, a_high.macaulay_duration)
+
+    def test_lm_studio_alm_brief_live_mock(self) -> None:
+        curve = ZeroCurve((2.0, 5.0, 10.0, 30.0), (0.04, 0.041, 0.044, 0.046))
+        b = Bond("Corp 10Y", 1000.0, 0.0525, 10.0, 2)
+        ana = analyze_bond(b, 0.0565)
+        krds = key_rate_durations(b, curve)
+        imm = solve_redington_immunization(1_000_000.0, 7.0, 0.045, Bond("3Y", 1000.0, 0.04, 3.0, 2), Bond("15Y", 1000.0, 0.045, 15.0, 2))
+        prompt = build_alm_brief_prompt(b, ana, 120.0, krds, imm)
+        self.assertIn("Key Rate Durations", prompt)
+        fake_resp = MagicMock()
+        fake_resp.read.return_value = json.dumps(
+            {
+                "model": "qwen2.5-7b-instruct",
+                "choices": [{"message": {"content": "- Rebalance barbell if 2s10s steepens > 50 bps."}}],
+            }
+        ).encode("utf-8")
+        fake_resp.__enter__.return_value = fake_resp
+        with patch("urllib.request.urlopen", return_value=fake_resp):
+            brief = generate_alm_brief(b, ana, 120.0, krds, imm, model="qwen2.5-7b-instruct")
+        self.assertEqual(brief.source, "lm_studio")
+        self.assertEqual(brief.model, "qwen2.5-7b-instruct")
+        self.assertIn("2s10s", brief.brief_markdown)
+
+    def test_lm_studio_alm_brief_offline_fallback(self) -> None:
+        curve = ZeroCurve((2.0, 5.0, 10.0, 30.0), (0.04, 0.041, 0.044, 0.046))
+        b = Bond("Corp 10Y", 1000.0, 0.0525, 10.0, 2)
+        ana = analyze_bond(b, 0.0565)
+        krds = key_rate_durations(b, curve)
+        imm = solve_redington_immunization(1_000_000.0, 7.0, 0.045, Bond("3Y", 1000.0, 0.04, 3.0, 2), Bond("15Y", 1000.0, 0.045, 15.0, 2))
+        with patch("urllib.request.urlopen", side_effect=OSError("connection refused")):
+            brief = generate_alm_brief(b, ana, 120.0, krds, imm)
+        self.assertEqual(brief.source, "offline_fallback")
+        self.assertIn("REDINGTON_IMMUNIZED", brief.brief_markdown)
+
+    def test_cli_with_lm_studio_flag_fallback(self) -> None:
+        buf = io.StringIO()
+        with patch("urllib.request.urlopen", side_effect=OSError("offline")), patch("sys.stdout", buf):
+            rc = cli_main(["--lm-studio"])
+        self.assertEqual(rc, 0)
+        self.assertIn("Fixed Income ALM Brief [offline_fallback", buf.getvalue())
 
 
 if __name__ == "__main__":
