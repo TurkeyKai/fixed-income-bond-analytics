@@ -17,6 +17,7 @@ Built by **Kai Teng** (University of Toronto — Actuarial Science Specialist & 
   - **Z-Spread solver** over any benchmark zero-coupon Treasury curve.
   - **Key Rate Durations (KRD)** via triangular tent-shaped zero-rate shifts across 2Y / 5Y / 10Y / 20Y / 30Y buckets (verified to sum to effective parallel duration).
 - **Redington ALM Immunization (`immunization.py`)**: Solves for exact two-bond barbell weights matching Liability PV & Modified Duration with positive **Convexity Surplus** ($C_A > C_L$), and stress-tests net surplus across $\pm 200$ bps parallel rate shocks.
+- **Local LM Studio Fixed Income ALM Copilot (`lm_studio.py`)**: Zero-dependency `urllib.request` client for `http://localhost:1234/v1` synthesizing KRD concentration, Z-Spread, and Redington convexity buffers with automatic deterministic offline fallback.
 - **Standalone HTML Desk Report (`report.py`)**: Generates a warm editorial HTML report with SVG Key Rate Duration bar chart and Redington immunization stress-test table (`docs/sample_report.html`).
 
 ---
@@ -25,6 +26,9 @@ Built by **Kai Teng** (University of Toronto — Actuarial Science Specialist & 
 
 ```bash
 PYTHONPATH=src python3 -m fixed_income --report docs/sample_report.html
+
+# With local LM Studio Fixed Income & ALM Desk Brief (graceful offline fallback)
+PYTHONPATH=src python3 -m fixed_income --lm-studio --lm-studio-url http://localhost:1234/v1
 ```
 
 ### Sample Verified Output
