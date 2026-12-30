@@ -8,12 +8,16 @@ from typing import Sequence
 from .bond import Bond, analyze_bond
 from .curve_risk import ZeroCurve, key_rate_durations, z_spread
 from .immunization import solve_redington_immunization
+from .lm_studio import generate_alm_brief
 from .report import generate_html_report
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="bond-analytics", description="Fixed Income Desk & Redington Immunization CLI.")
     parser.add_argument("--report", type=str, default=None)
+    parser.add_argument("--lm-studio", action="store_true", help="Generate Fixed Income ALM brief via local LM Studio")
+    parser.add_argument("--lm-studio-url", type=str, default="http://localhost:1234/v1")
+    parser.add_argument("--model", type=str, default="local-model")
     args = parser.parse_args(argv)
 
     curve = ZeroCurve(
@@ -46,6 +50,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         f"Shock Surplus: -200bp=${imm.shock_surplus_bps[-200]:+,.2f} | "
         f"0bp=${imm.shock_surplus_bps[0]:+,.2f} | +200bp=${imm.shock_surplus_bps[200]:+,.2f}"
     )
+
+    if args.lm_studio:
+        brief = generate_alm_brief(corp, ana, z_bps, krds, imm, base_url=args.lm_studio_url, model=args.model)
+        print(f"\n--- Fixed Income ALM Brief [{brief.source} / {brief.model}] ---")
+        print(brief.brief_markdown)
 
     if args.report:
         generate_html_report(corp, ana, z_bps, krds, imm, output_path=args.report)
